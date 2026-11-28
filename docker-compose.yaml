@@ -1,0 +1,26 @@
+services:
+  temporal:
+    image: temporalio/temporal:latest
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+    ports:
+      - "7233:7233" # Temporal gRPC (Spring Boot app will connect here)
+      - "8233:8233" # Temporal dev server HTTP endpoint (optional but useful)
+
+  temporal-ui:
+    image: temporalio/ui:latest
+    depends_on:
+      - temporal
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    ports:
+      - "8080:8080"
+
+  temporal-cli:
+    image: temporalio/temporal:latest
+    entrypoint: [ "tail", "-f", "/dev/null" ]
+    depends_on:
+      - temporal
